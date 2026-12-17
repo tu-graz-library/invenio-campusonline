@@ -4,19 +4,12 @@
 """API."""
 
 from datetime import date as Date
-from xml.etree.ElementTree import Element
+from typing import cast
+
+from jq import compile as jq_compile
 
 from ..types import CampusOnlineID, CampusOnlineStatus, FilePath, ThesesFilter
-from .config import CampusOnlineRESTConfig
-from .models import CampusOnlineConnection
-
-
-def exists_fulltext(thesis: Element) -> bool:
-    """Check against fulltext existens."""
-    ns = "http://www.campusonline.at/thesisservice/basetypes"
-    xpath = f".//{{{ns}}}document"
-    ele = thesis.find(xpath)
-    return ele is not None
+from .models import CampusOnlineConnection, CampusOnlineToken
 
 
 class CampusOnlineAPI:
@@ -24,42 +17,38 @@ class CampusOnlineAPI:
 
     connection_cls = CampusOnlineConnection
 
-    def __init__(self, config: CampusOnlineRESTConfig) -> None:
+    def __init__(self, endpoint: str, token: CampusOnlineToken) -> None:
         """Construct."""
-        self.connection = self.connection_cls(config)
+        self.connection = self.connection_cls(endpoint, token)
 
     def fetch_ids(self, theses_filter: ThesesFilter) -> list[CampusOnlineID]:
         """Fetch ids."""
-        root = self.connection.post_ids(theses_filter)
-        xpath = "{http://www.campusonline.at/thesisservice/basetypes}ID"
-        return [CampusOnlineID(node.text) for node in root.iter(xpath)]
+        return cast(
+            list[CampusOnlineID],
+            self.connection.get(
+                params=theses_filter.to_dict(),
+                selector=".items[].publicationUid",
+            ),
+        )
 
-    def get_file_url(self, campusonline_id: CampusOnlineID) -> str:
+    def get_document_store_uid(self, campusonline_id: CampusOnlineID) -> str:
         """Get file URL."""
-        root = self.connection.post_file_url(campusonline_id)
+        metadata = self.get_metadata(campusonline_id)
+        selector = (
+            '.documents[] | select(.documentTypeKey == "VOLLTEXT") | .documentStoreUid'
+        )
+        return cast(str, jq_compile(selector).input_value(metadata).first())
 
-        if not exists_fulltext(root):
-            msg = f"record ({campusonline_id}) has no associated file"
-            raise RuntimeError(msg)
-
-        xpath = "{http://www.campusonline.at/thesisservice/basetypes}docUrl"
-        file_url = next(root.iter(xpath))
-
-        return file_url.text or ""
-
-    def get_metadata(self, campusonline_id: CampusOnlineID) -> Element:
+    def get_metadata(self, campusonline_id: CampusOnlineID) -> dict:
         """Get Metadata."""
-        root = self.connection.post_metadata(campusonline_id)
-
-        xpath = "{http://www.campusonline.at/thesisservice/basetypes}thesis"
-        return next(root.iter(xpath))
+        return cast(dict, self.connection.get(path=campusonline_id, selector="."))
 
     def download_file(self, campusonline_id: CampusOnlineID) -> FilePath:
         """Download files from campus online by campusonline_id."""
-        file_url = self.get_file_url(campusonline_id)
-
+        document_store_uid = self.get_document_store_uid(campusonline_id)
+        file_url_path = f"{campusonline_id}/documents/{document_store_uid}"
         file_path = f"/tmp/{campusonline_id}.pdf"  # noqa: S108
-        self.connection.store_file_temporarily(file_url, file_path)
+        self.connection.store_file_temporarily(file_url_path, file_path)
         return file_path
 
     def set_status(
@@ -69,12 +58,11 @@ class CampusOnlineAPI:
         date: Date,
     ) -> bool:
         """Set status."""
-        root = self.connection.post_status(cms_id, status, date)
-        xpath = "faultstring"
-        ele = root.find(xpath)
+        path = f"{cms_id}/release-status"
+        data = {
+            "releaseStatus": status,
+            "effectiveDate": str(date),
+        }
 
-        if ele is not None:
-            error_message = ele.text
-            msg = f"Set status on {cms_id} went wrong with {error_message}"
-            raise RuntimeError(msg)
+        self.connection.put(path=path, data=data)
         return True

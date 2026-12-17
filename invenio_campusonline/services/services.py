@@ -19,7 +19,7 @@ class CampusOnlineRESTService:
     def __init__(self, config: CampusOnlineRESTServiceConfig) -> None:
         """Construct."""
         self._config = config
-        self.api = self.api_cls(config=config)
+        self.api = self.api_cls(endpoint=config.endpoint, token=config.token)
 
     @property
     def api_cls(self) -> type[CampusOnlineAPI]:
