@@ -4,7 +4,6 @@
 """Services."""
 
 from datetime import date as Date
-from xml.etree.ElementTree import Element
 
 from flask_principal import Identity
 
@@ -19,7 +18,7 @@ class CampusOnlineRESTService:
     def __init__(self, config: CampusOnlineRESTServiceConfig) -> None:
         """Construct."""
         self._config = config
-        self.api = self.api_cls(config=config)
+        self.api = self.api_cls(endpoint=config.endpoint, token=config.token)
 
     @property
     def api_cls(self) -> type[CampusOnlineAPI]:
@@ -38,7 +37,7 @@ class CampusOnlineRESTService:
         """Download file."""
         return self.api.download_file(cms_id)
 
-    def get_metadata(self, _: Identity, cms_id: CampusOnlineID) -> Element:
+    def get_metadata(self, _: Identity, cms_id: CampusOnlineID) -> dict:
         """Get metadata."""
         return self.api.get_metadata(cms_id)
 

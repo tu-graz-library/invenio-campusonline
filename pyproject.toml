@@ -14,11 +14,12 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 
 dependencies = [
   "invenio-access>=2.0.0",
   "invenio-jobs>=3.0.0",
+  "jq>=1.13.0",
   "requests>=2.0.0",
 ]
 
@@ -90,9 +91,8 @@ ignore = [
   "S101",
   "S314",
   "SIM117",
-  "TC006",
-  "TD002",
-  "TD003",
+  "TC",
+  "TD",
   "TID252",
   "TRY400",
   "UP009",

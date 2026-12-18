@@ -5,6 +5,7 @@
 
 from flask import Flask
 
+from .records.models import CampusOnlineToken
 from .services import CampusOnlineRESTService, CampusOnlineRESTServiceConfig
 
 
@@ -24,6 +25,10 @@ class InvenioCampusonline:
     def init_services(self, app: Flask) -> None:
         """Initialize services."""
         endpoint = app.config.get("CAMPUSONLINE_ENDPOINT", "")
-        token = app.config.get("CAMPUSONLINE_TOKEN", "")
+        client_id = app.config.get("CAMPUSONLINE_CLIENT_ID", "")
+        client_secret = app.config.get("CAMPUSONLINE_CLIENT_SECRET", "")
+        token_endpoint = app.config.get("CAMPUSONLINE_TOKEN_ENDPOINT", "")
+
+        token = CampusOnlineToken(client_id, client_secret, token_endpoint)
         config = CampusOnlineRESTServiceConfig(endpoint, token)
         self.campusonline_rest_service = CampusOnlineRESTService(config)

@@ -5,15 +5,10 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 
 URL = str
 """Type to indicate that an URL is necessary."""
-
-CampusOnlineToken = str
-"""Type to indicate that the campus online token is necessary.
-
-It will not have a special schema.
-"""
 
 CampusOnlineID = str
 """Type to indicate that the campus online id of the record is necessary.
@@ -21,20 +16,19 @@ CampusOnlineID = str
 It will not have a special schema.
 """
 
-CampusOnlineStatus = str
-"""Type to indicate the status of the record in the campus online system.
 
-The value could be either ARCH (archived) or PUB (published).
-"""
+class CampusOnlineStatus(Enum):
+    """Type to indicate the status of the record in the campus online system.
+
+    The value could be either ARCH (archived) or PUB (published).
+    """
+
+    ARCHIVED = "ARCHIVED"
+    PUBLISHED = "PUBLISHED"
+
 
 FilePath = str
 """The path to the file on the local machine."""
-
-EmailAddress = str
-"""The email address.
-
-The address does not have to have a special format, but it has to be an email.
-"""
 
 
 @dataclass(frozen=True)
@@ -61,20 +55,12 @@ class Embargo:
 class ThesesFilter:
     """Filter dataclass."""
 
-    filter_: str
+    milestone: list[str]
+    modified_after: str
 
-    def __str__(self) -> str:
-        """Convert to string."""
-        return self.filter_
-
-
-@dataclass
-class CampusOnlineConfigs:
-    """Configs for campus online."""
-
-    endpoint: URL
-    token: CampusOnlineToken
-    user_email: EmailAddress
-    theses_filter: ThesesFilter
-    recipients: list[EmailAddress]
-    sender: EmailAddress
+    def to_dict(self) -> dict:
+        """To dict."""
+        return {
+            "milestone": self.milestone,
+            "modified_after": self.modified_after,
+        }

@@ -6,12 +6,17 @@
 CAMPUSONLINE_ENDPOINT = ""
 """This is the endpoint to fetch the records."""
 
-CAMPUSONLINE_TOKEN = ""
-"""This is the token to get the records from the campusonline endpoint."""
+CAMPUSONLINE_CLIENT_ID = ""
+"""Client id to generate token."""
+
+CAMPUSONLINE_CLIENT_SECRET = ""
+"""Client secret to generate token."""
+
+CAMPUSONLINE_TOKEN_ENDPOINT = ""
+"""Endpoint to generate token."""
 
 CAMPUSONLINE_USER_EMAIL = ""
 """This is the email adress of the campusonline user in the repository."""
-
 
 CAMPUSONLINE_THESES_FILTER = None
 """This filter provides the possibiliy to set filters for the fetched theses."""
