@@ -13,5 +13,5 @@ from .models import CampusOnlineToken
 class CampusOnlineRESTConfig:
     """Campus online rest config."""
 
-    endpoint: URL = ""
-    token: CampusOnlineToken = ""
+    endpoint: URL
+    token: CampusOnlineToken

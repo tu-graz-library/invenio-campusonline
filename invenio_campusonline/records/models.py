@@ -30,13 +30,17 @@ class CampusOnlineConnection:
     def __init__(self, endpoint: str, token: CampusOnlineToken | None = None) -> None:
         """Construct."""
         self.endpoint = endpoint
+        self.token = token
 
-        if token:
-            self.headers = {
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-            }
+    @property
+    def headers(self) -> dict:
+        """Headers."""
+        return {
+            "Authorization": f"Bearer {self.token}",
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+
 
     def post(
         self,

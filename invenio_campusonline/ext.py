@@ -31,4 +31,4 @@ class InvenioCampusonline:
 
         token = CampusOnlineToken(client_id, client_secret, token_endpoint)
         config = CampusOnlineRESTServiceConfig(endpoint, token)
-        # self.campusonline_rest_service = CampusOnlineRESTService(config)
+        self.campusonline_rest_service = CampusOnlineRESTService(config)

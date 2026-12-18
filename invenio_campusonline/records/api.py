@@ -5,10 +5,9 @@
 
 from datetime import date as Date
 from typing import cast
+from pathlib import Path
 
-from jq import compile as jq_compile
-
-from ..types import CampusOnlineID, CampusOnlineStatus, FilePath, ThesesFilter
+from ..types import CampusOnlineID, CampusOnlineStatus, ThesesFilter
 from .models import CampusOnlineConnection, CampusOnlineToken
 
 
@@ -31,25 +30,20 @@ class CampusOnlineAPI:
             ),
         )
 
-    def get_document_store_uid(self, campusonline_id: CampusOnlineID) -> str:
-        """Get file URL."""
-        metadata = self.get_metadata(campusonline_id)
-        selector = (
-            '.documents[] | select(.documentTypeKey == "VOLLTEXT") | .documentStoreUid'
-        )
-        return cast(str, jq_compile(selector).input_value(metadata).first())
-
     def get_metadata(self, campusonline_id: CampusOnlineID) -> dict:
         """Get Metadata."""
         return cast(dict, self.connection.get(path=campusonline_id, selector="."))
 
-    def download_file(self, campusonline_id: CampusOnlineID) -> FilePath:
+    def download_file(
+        self,
+        campusonline_id: CampusOnlineID,
+        document_store_uid: str,
+    ) -> Path:
         """Download files from campus online by campusonline_id."""
-        document_store_uid = self.get_document_store_uid(campusonline_id)
         file_url_path = f"{campusonline_id}/documents/{document_store_uid}"
         file_path = f"/tmp/{campusonline_id}.pdf"  # noqa: S108
         self.connection.store_file_temporarily(file_url_path, file_path)
-        return file_path
+        return Path(file_path)
 
     def set_status(
         self,
